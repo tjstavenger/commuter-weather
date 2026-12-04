@@ -21,7 +21,7 @@ export function App() {
   const [forecastData, setForecastData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [expandedIndex, setExpandedIndex] = useState(0); // first period expanded by default on mobile
+  const [expandedIndex, setExpandedIndex] = useState(-1); // all period cards collapsed by default
   const [selectedIndex, setSelectedIndex] = useState(0); // for desktop 2-column view
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
