@@ -1,5 +1,6 @@
 import { h } from 'preact';
 import htm from 'htm';
+import { getPeriodTemperatureSummary } from '../decisionEngine.js';
 import { HourlyView } from './HourlyView.js';
 
 const html = htm.bind(h);
@@ -46,12 +47,8 @@ export function PeriodCard({ period, options, isExpanded, onToggle, isSelected, 
     ? new Date(period.startTime).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })
     : '';
 
-  // Temperature range for the period summary table
-  const tempRange = Number.isFinite(summary.minTemp) && Number.isFinite(summary.maxTemp)
-    ? (summary.minTemp !== summary.maxTemp
-        ? `${summary.minTemp}–${summary.maxTemp}°F`
-        : `${summary.minTemp}°F`)
-    : (Number.isFinite(period.temperature) ? `${period.temperature}°F` : '');
+  // Forecast high (daytime) or forecast low (nightly) for the period summary table
+  const tempSummary = getPeriodTemperatureSummary(period);
 
   // Wind summary
   const windSummary = summary.maxWind > 0 || summary.maxGust > 0
@@ -111,10 +108,10 @@ export function PeriodCard({ period, options, isExpanded, onToggle, isSelected, 
                   ` : html`<td></td><td></td>`}
                 </tr>
                 <tr>
-                  <th scope="row" aria-label="Temperature" title="Temperature">
-                    <img src="./images/temp.svg" alt="" aria-hidden="true" class="summary-metric-icon" />
+                  <th scope="row" aria-label=${tempSummary.label} title=${tempSummary.label}>
+                    <img src=${tempSummary.icon} alt="" aria-hidden="true" class="summary-metric-icon" />
                   </th>
-                  <td>${tempRange || '—'}</td>
+                  <td>${tempSummary.formatted}</td>
                   <th scope="row" aria-label="Wind and gust" title="Wind and gust">
                     <img src="./images/wind.svg" alt="" aria-hidden="true" class="summary-metric-icon" />
                   </th>

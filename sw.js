@@ -3,7 +3,7 @@
  * Provides offline caching for application assets and the most recent forecast data.
  */
 
-const CACHE_NAME = 'commuter-weather-v4';
+const CACHE_NAME = 'commuter-weather-v5';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,8 @@ const STATIC_ASSETS = [
   './images/caution.png',
   './images/drive.png',
   './images/temp.svg',
+  './images/tempHigh.svg',
+  './images/tempLow.svg',
   './images/wind.svg',
   './images/gust.svg',
   './images/precip.svg',
