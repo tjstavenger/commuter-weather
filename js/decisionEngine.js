@@ -378,3 +378,27 @@ export function evaluatePeriod(period, hourlyPeriods, options, sun) {
     }
   };
 }
+
+/**
+ * Builds the forecast temperature summary for a daily or nightly period card.
+ * Daytime periods show the forecast high; nighttime periods show the forecast low.
+ * Falls back to the hourly summary high/low if period.temperature is unavailable.
+ * @param {object} period Evaluated or raw daily/nightly period
+ * @returns {{ label: string, icon: string, temperature: number|null, formatted: string }}
+ */
+export function getPeriodTemperatureSummary(period) {
+  const isDaytime = Boolean(period?.isDaytime);
+  const summary = period?.summary || {};
+  const fallbackTemp = isDaytime ? summary.maxTemp : summary.minTemp;
+  const temperature = Number.isFinite(period?.temperature)
+    ? period.temperature
+    : (Number.isFinite(fallbackTemp) ? fallbackTemp : null);
+  const unit = period?.temperatureUnit || 'F';
+
+  return {
+    label: isDaytime ? 'Forecast high' : 'Forecast low',
+    icon: isDaytime ? './images/tempHigh.svg' : './images/tempLow.svg',
+    temperature,
+    formatted: Number.isFinite(temperature) ? `${temperature}°${unit}` : '—'
+  };
+}

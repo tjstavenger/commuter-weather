@@ -7,6 +7,7 @@ import {
   calculateApparentTemperature,
   evaluateHour,
   evaluatePeriod,
+  getPeriodTemperatureSummary,
   isTimeInWindow
 } from '../js/decisionEngine.js';
 import { DEFAULT_SETTINGS } from '../js/settingsService.js';
@@ -230,4 +231,51 @@ test('evaluatePeriod reports maximum wind direction, precipitation chance, and h
   assert.equal(nightResult.summary.maxGust, 4);
   assert.equal(nightResult.summary.maxPop, 90);
   assert.equal(nightResult.summary.maxHumidity, 85);
+});
+
+test('getPeriodTemperatureSummary returns forecast high for day and forecast low for night with fallback', () => {
+  const daySummary = getPeriodTemperatureSummary({
+    isDaytime: true,
+    temperature: 56,
+    temperatureUnit: 'F',
+    summary: { minTemp: 41, maxTemp: 54 }
+  });
+  assert.deepEqual(daySummary, {
+    label: 'Forecast high',
+    icon: './images/tempHigh.svg',
+    temperature: 56,
+    formatted: '56°F'
+  });
+
+  const nightSummary = getPeriodTemperatureSummary({
+    isDaytime: false,
+    temperature: 34,
+    temperatureUnit: 'F',
+    summary: { minTemp: 36, maxTemp: 48 }
+  });
+  assert.deepEqual(nightSummary, {
+    label: 'Forecast low',
+    icon: './images/tempLow.svg',
+    temperature: 34,
+    formatted: '34°F'
+  });
+
+  const dayFallback = getPeriodTemperatureSummary({
+    isDaytime: true,
+    temperature: null,
+    summary: { minTemp: 41, maxTemp: 54 }
+  });
+  assert.equal(dayFallback.temperature, 54);
+  assert.equal(dayFallback.formatted, '54°F');
+
+  const nightFallback = getPeriodTemperatureSummary({
+    isDaytime: false,
+    summary: { minTemp: 36, maxTemp: 48 }
+  });
+  assert.equal(nightFallback.temperature, 36);
+  assert.equal(nightFallback.formatted, '36°F');
+
+  const emptySummary = getPeriodTemperatureSummary({ isDaytime: true, summary: {} });
+  assert.equal(emptySummary.temperature, null);
+  assert.equal(emptySummary.formatted, '—');
 });
